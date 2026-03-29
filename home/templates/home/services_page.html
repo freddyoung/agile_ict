@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block title %}
+    {% if page.seo_title %}{{ page.seo_title }}{% else %}{{ page.title }}{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="relative bg-slate-900 py-20 sm:py-28 overflow-hidden">
+    <div class="absolute inset-0 z-0 opacity-25" 
+         style="background-image: radial-gradient(var(--color-agile-blue) 0.8px, transparent 0.8px); background-size: 32px 32px;">
+    </div>
+    <div class="absolute -top-[20%] -right-[10%] h-[500px] w-[500px] rounded-full bg-agile-blue/20 blur-[120px]"></div>
+
+    <div class="relative z-10 mx-auto max-w-7xl px-8 lg:px-12 text-center">
+        <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-white uppercase leading-tight">
+            {{ page.hero_title }}
+        </h1>
+        
+        {% if page.hero_subtitle %}
+            <p class="mt-6 text-xl leading-8 text-slate-400 max-w-3xl mx-auto font-medium">
+                {{ page.hero_subtitle }}
+            </p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="bg-slate-50 py-20 sm:py-32 relative border-b border-slate-200">
+    <div class="mx-auto max-w-7xl px-8 lg:px-12">
+        
+        <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {% for block in page.services %}
+                <div class="group relative p-8 bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-xl hover:border-agile-blue transition-all duration-300 hover:-translate-y-1">
+                    
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-6 transition-colors duration-300
+                        {% if block.value.accent_color == 'green' %}
+                            bg-agile-green/10 text-agile-green group-hover:bg-agile-green group-hover:text-white
+                        {% elif block.value.accent_color == 'slate' %}
+                            bg-slate-100 text-slate-700 group-hover:bg-slate-800 group-hover:text-white
+                        {% else %}
+                            bg-agile-blue/10 text-agile-blue group-hover:bg-agile-blue group-hover:text-white
+                        {% endif %}">
+                        <i data-lucide="{{ block.value.icon }}" class="w-7 h-7"></i>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-slate-900 mb-3 group-hover:text-agile-blue transition-colors duration-300">
+                        {{ block.value.title }}
+                    </h3>
+                    
+                    <p class="text-slate-600 leading-relaxed text-lg">
+                        {{ block.value.description }}
+                    </p>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+{% if page.cta_title %}
+<section class="bg-white py-20">
+    <div class="mx-auto max-w-4xl px-8 text-center">
+        <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mb-8 tracking-tight">
+            {{ page.cta_title }}
+        </h2>
+        
+        {% if page.cta_button_text %}
+        <a href="#contact" class="inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white bg-agile-blue rounded-xl hover:bg-blue-700 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300">
+            {{ page.cta_button_text }}
+            <i data-lucide="arrow-right" class="w-5 h-5 ml-2"></i>
+        </a>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
