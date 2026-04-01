@@ -3,6 +3,16 @@
 import os
 import sys
 
+import urllib3
+import requests
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+old_request = requests.Session.request
+def new_request(self, method, url, **kwargs):
+    kwargs['verify'] = False
+    return old_request(self, method, url, **kwargs)
+requests.Session.request = new_request
 
 def main():
     """Run administrative tasks."""

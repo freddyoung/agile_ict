@@ -2,50 +2,117 @@
 {% load wagtailcore_tags wagtailimages_tags i18n static %}
 
 {% block content %}
+
+<style>
+    /* --- Mobile Hero Adjustments --- */
+    .hero-indicator-mobile {
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .hero-tab.active-mobile .hero-indicator-mobile {
+        width: 3rem !important; /* Expands the active rectangle */
+        background-color: white !important;
+    }
+
+    /* Smooth scaling for the background images */
+    #hero-mobile-image, #hero-image {
+        will-change: transform, opacity, filter;
+    }
+
+    @media (max-width: 1024px) {
+        #hero-title {
+            text-wrap: balance; /* Prevents awkward single-word lines on mobile */
+        }
+
+            /* Ensures the 60% height is respected even if content is short */
+        section.min-h-\[50vh\] .h-\[60\%\] {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        
+        /* Optional: Add a very slight darkening to the bottom 
+        if the image is too bright for the white text */
+        .banner-mobile-gradient {
+            background: linear-gradient(to top, rgba(2, 6, 23, 0.9) 0%, transparent 100%);
+        }
+
+        .h-\[60\%\] {
+        height: 60% !important;
+        }
+
+        /* Refines the glass look specifically for mobile backgrounds */
+        .backdrop-blur-md {
+            -webkit-backdrop-filter: blur(12px); /* Safari support */
+            backdrop-filter: blur(12px);
+        }
+        
+        /* Adds a subtle top "edge" highlight common in Swiss UI */
+        .border-t {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    }
+</style>
+
 {% if page.hero_slides %}
 {% with first_slide=page.hero_slides.0.value %}
-<section id="hero-slider" class="relative min-h-[50vh] lg:h-[600px] flex items-center overflow-hidden bg-slate-900 border-b border-slate-800">
+<section id="hero-slider" class="relative min-h-[70vh] lg:h-[600px] flex items-center overflow-hidden bg-slate-950 border-b border-slate-800">
     
-    <div class="absolute inset-0 z-0 opacity-25" 
-         style="background-image: radial-gradient(var(--color-agile-blue) 0.8px, transparent 0.8px); background-size: 32px 32px;">
+    <div class="absolute inset-0 lg:hidden z-0 overflow-hidden">
+        {% image first_slide.image original as mobile_bg %}
+        <img id="hero-mobile-image" 
+             src="{{ mobile_bg.url }}" 
+             class="h-full w-full object-cover transition-all duration-700 opacity-40 blur-sm scale-105" 
+             alt="Background">
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/60 to-transparent"></div>
     </div>
-    <div class="absolute -top-[10%] -left-[10%] h-[400px] w-[400px] rounded-full bg-agile-blue/10 blur-[120px] z-0"></div>
 
     <div class="absolute -right-20 top-0 bottom-0 w-full lg:w-[60%] hidden lg:block z-10 overflow-hidden">
         {% image first_slide.image original as hero_img %}
         <img id="hero-image" 
-             src="{{ hero_img.url }}" 
-             alt="Agile ICT Solutions" 
-             class="h-full w-full object-contain object-right transition-all duration-700 opacity-100 blur-0">
+            src="{{ hero_img.url }}" 
+            alt="Agile ICT Solutions" 
+            class="h-full w-full object-contain object-right transition-all duration-700 opacity-100 blur-0">
     </div>
 
+    <div class="absolute -top-[10%] -left-[10%] h-[400px] w-[400px] rounded-full bg-agile-blue/10 blur-[120px] z-0"></div>
+
     <div class="relative z-20 mx-auto max-w-7xl px-8 lg:px-12 w-full grid grid-cols-1 lg:grid-cols-12 items-center">
-        <div id="hero-text-content" class="lg:col-span-8 py-12 lg:py-16 transition-all duration-500 transform opacity-100 translate-y-0">
-            <h1 id="hero-title" class="text-4xl font-normal font-tab text-white sm:text-7xl leading-[1.1]">
+        <div id="hero-text-content" class="lg:col-span-8 py-16 lg:py-16 transition-all duration-500 transform opacity-100 translate-y-0">            
+            <h1 id="hero-title" class="text-4xl font-bold text-white sm:text-7xl leading-[1.1] uppercase tracking-tighter">
                 {{ first_slide.title }}
             </h1>
             
-            <p id="hero-subtitle" class="mt-6 text-lg leading-relaxed text-white/80 max-w-lg font-normal">
+            <p id="hero-subtitle" class="mt-6 text-base sm:text-lg leading-relaxed text-white/80 max-w-lg font-normal">
                 {{ first_slide.subtitle }}
             </p>
 
             <div class="mt-10">
-                <a id="hero-cta" href="#services" class="font-tab group relative inline-flex items-center gap-x-5 bg-agile-blue px-8 py-4 text-lg font-normal text-white transition-all hover:bg-agile-blue-dark rounded-full active:scale-95">
+                <a id="hero-cta" href="#services" 
+                   class="font-tab group relative inline-flex items-center gap-x-3 sm:gap-x-5 bg-agile-blue px-6 py-3 sm:px-8 sm:py-4 text-base sm:text-lg font-normal text-white transition-all hover:bg-agile-blue-dark rounded-full active:scale-95 shadow-xl shadow-agile-blue/20">
                     <span id="hero-cta-text">{{ first_slide.cta_text }}</span>
-                    <i data-lucide="arrow-right" class="h-6 w-6 transition-transform duration-300 -rotate-45 group-hover:rotate-0"></i>
+                    <i data-lucide="arrow-right" class="h-5 w-5 sm:h-6 sm:w-6 transition-transform duration-300 -rotate-45 group-hover:rotate-0"></i>
                 </a>
             </div>
         </div>
     </div>
 
-    <div class="absolute bottom-0 left-0 right-0 z-30">
+    <div class="absolute bottom-6 lg:bottom-0 left-0 right-0 z-30">
         <div class="mx-auto max-w-7xl px-8 lg:px-12">
-            <div class="flex flex-wrap lg:flex-nowrap gap-8">
+            <div class="flex items-center lg:items-stretch gap-4 lg:gap-8">
                 {% for block in page.hero_slides %}
-                    <button onclick="changeSlide({{ forloop.counter0 }})" class="hero-tab relative py-5 text-[10px] lg:text-xs font-black font-ict uppercase tracking-widest transition-colors duration-300 {% if forloop.first %}text-white{% else %}text-slate-500 hover:text-white{% endif %}" data-index="{{ forloop.counter0 }}">
+                <button onclick="changeSlide({{ forloop.counter0 }})" 
+                        class="hero-tab relative group flex items-center lg:block transition-all duration-300" 
+                        data-index="{{ forloop.counter0 }}">
+                    
+                    <span class="hidden lg:inline-block py-5 text-xs font-semibold uppercase tracking-widest transition-colors duration-300 {% if forloop.first %}text-white{% else %}text-slate-500{% endif %} hover:text-white">
                         {{ block.value.tab_name }}
-                        <div class="tab-underline absolute bottom-0 left-0 w-full h-1 bg-agile-blue transition-opacity duration-300 {% if forloop.first %}opacity-100{% else %}opacity-0{% endif %}"></div>
-                    </button>
+                    </span>
+
+                    <div class="lg:hidden w-8 h-1.5 rounded-full bg-white/20 overflow-hidden transition-all duration-500 group-hover:bg-white/40 {% if forloop.first %}w-12 bg-white{% endif %} hero-indicator-mobile"></div>
+
+                    <div class="tab-underline absolute bottom-0 left-0 w-full h-1 bg-agile-blue transition-opacity duration-300 hidden lg:block {% if forloop.first %}opacity-100{% else %}opacity-0{% endif %}"></div>
+                </button>
                 {% endfor %}
             </div>
         </div>
@@ -54,7 +121,7 @@
 {% endwith %}
 {% endif %}
 
-<div class="bg-white py-16 border-y-2 border-slate-400 overflow-hidden relative group">
+<div class="bg-white py-16 border-y-2 border-slate-200 overflow-hidden relative group">
     
     <div class="relative flex overflow-hidden w-full">
         <div class="marquee-track animate-marquee flex flex-none items-center gap-20 pr-20 group-hover:[animation-play-state:paused]" style="animation-duration: 45s;">
@@ -139,60 +206,68 @@
     <div class="mx-auto max-w-7xl px-8 lg:px-12">
         
         <h2 class="max-w-5xl text-2xl sm:text-3xl lg:text-4xl font-medium text-slate-800 leading-[1.5] lg:leading-[1.4] tracking-tight text-left">
-            {% trans "Agile ICT Solutions helps enterprises" %} 
+            {{ page.animated_headline_intro }} 
             
             <span class="group cursor-default inline-block whitespace-nowrap -m-2 p-2 rounded-lg">
-                {% trans "modernize" %}
+                {{ page.animated_word_1 }}
                 <span class="relative inline-block font-normal text-agile-blue px-1 ml-1">
                     <span class="absolute inset-y-1 left-0 w-full bg-agile-green/30 origin-left scale-x-0 transition-transform duration-500 ease-out group-hover:scale-x-100 rounded-sm"></span>
-                    <span class="relative z-10">{% trans "infrastructure" %}</span>
+                    <span class="relative z-10">{{ page.animated_subword_1 }}</span>
                 </span>
             </span><span class="mr-1">,</span>
             
             <span class="group cursor-default inline-block whitespace-nowrap -m-2 p-2 rounded-lg">
-                {% trans "optimize" %}
+                {{ page.animated_word_2 }}
                 <span class="relative inline-block font-normal text-agile-blue px-1 ml-1">
                     <span class="absolute inset-y-1 left-0 w-full bg-agile-green/30 origin-left scale-x-0 transition-transform duration-500 ease-out group-hover:scale-x-100 rounded-sm"></span>
-                    <span class="relative z-10">{% trans "operations" %}</span>
+                    <span class="relative z-10">{{ page.animated_subword_2 }}</span>
                 </span>
             </span><span class="mr-1">,</span>
             
-            {% trans "and" %} 
+            {{ page.animated_conjunction }} 
             
             <span class="group cursor-default inline-block whitespace-nowrap -m-2 p-2 rounded-lg">
-                {% trans "secure" %}
+                {{ page.animated_word_3 }}
                 <span class="relative inline-block font-normal text-agile-blue px-1 ml-1">
                     <span class="absolute inset-y-1 left-0 w-full bg-agile-green/30 origin-left scale-x-0 transition-transform duration-500 ease-out group-hover:scale-x-100 rounded-sm"></span>
-                    <span class="relative z-10">{% trans "networks" %}</span>
+                    <span class="relative z-10">{{ page.animated_subword_3 }}</span>
                 </span>
             </span> 
             
-            <span>{% trans "so they stay ahead in a fast-changing world." %}</span>
+            <span>{{ page.animated_headline_outro }}</span>
         </h2>
 
     </div>
 </section>
 
-<section class="relative min-h-[40vh] lg:min-h-[65vh] flex items-end justify-center bg-fixed bg-center bg-cover bg-no-repeat" style="background-image: url('{% static 'images/chrome.jpg' %}');">
-    
-    <div class="absolute inset-0 bg-slate-900/30"></div>
+{% load wagtailcore_tags wagtailimages_tags %} 
+{% if page.banner_image %}
+    {% image page.banner_image original as bg_image %}
+{% endif %}
 
-    <div class="relative z-10 w-full max-w-7xl px-8 lg:px-12">
+<section class="relative min-h-[60vh] lg:min-h-[65vh] flex items-end justify-center bg-cover bg-center lg:bg-fixed bg-no-repeat" 
+         style="background-image: url('{% if bg_image %}{{ bg_image.url }}{% endif %}');">
+    
+    <div class="absolute inset-0 bg-slate-950/20 lg:bg-slate-900/30"></div>
+
+    <div class="relative z-10 w-full h-[60%] lg:h-auto lg:max-w-7xl lg:px-12">
         
-        <div class="bg-slate-900/80 backdrop-blur-md p-8 lg:p-10 shadow-2xl">
+        <div class="w-full h-full flex flex-col justify-center bg-slate-900/60 backdrop-blur-md p-8 lg:p-10 lg:shadow-2xl border-t border-white/10 lg:border-none">
             
-            <h2 class="text-3xl sm:text-4xl lg:text-5xl text-white uppercase tracking-tight mb-4">
-                {% trans "Architecting PNG's Digital Future" %}
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl text-white uppercase font-bold tracking-tighter mb-4">
+                {{ page.banner_title }}
             </h2>
             
             <p class="text-base lg:text-lg text-white/90 mb-8 max-w-4xl font-medium leading-relaxed">
-                {% trans "We bridge the gap between complex global technologies and local enterprise needs. By designing resilient infrastructure, we empower organizations to operate with absolute confidence." %}
+                {{ page.banner_description }}
             </p>
             
-            <a href="{% slugurl 'about' %}" class="group inline-flex items-center gap-x-3 text-sm font-bold text-white transition-all hover:text-agile-blue active:scale-95">
-                <span class="uppercase tracking-widest">{% trans "Who We Are" %}</span>
+            {% if page.banner_cta_link %}
+            <a href="{% pageurl page.banner_cta_link %}" class="group inline-flex items-center gap-x-3 text-sm font-bold text-white transition-all hover:text-agile-blue active:scale-95">
+                <span class="uppercase tracking-widest">{{ page.banner_cta_text }}</span>
                 <i data-lucide="arrow-right" class="h-5 w-5 transition-transform duration-300 -rotate-45 group-hover:translate-x-1 group-hover:rotate-0"></i>
             </a>
+            {% endif %}
 
         </div>
     </div>
@@ -200,7 +275,7 @@
 
 <section id="services" class="relative bg-white py-24 sm:py-32 border-b border-slate-200 overflow-hidden">
     
-    <div class="absolute top-1/2 left-[-15%] -translate-y-1/2 w-[150%] h-full z-0 pointer-events-none opacity-[0.4] select-none">
+    <div class="absolute top-1/2 left-[-15%] -translate-y-1/4 w-[150%] h-full z-0 pointer-events-none opacity-[0.2] select-none">
         <img src="{% static 'images/logo-gs.png' %}" 
              alt="" 
              class="w-full h-full object-contain object-left">
@@ -213,7 +288,7 @@
                 {{ page.expertise_title|safe }}
             </h2>
             <p class="text-slate-500 font-medium text-xl lg:text-2xl leading-relaxed">
-                Delivering excellence across PNG's digital landscape.
+                {{ page.expertise_subtitle }}
             </p>
         </div>
 
@@ -223,11 +298,11 @@
                 
                 {# SLOT 5: Image Card (Row 3, Col 1) - Injected BEFORE Service 4 #}
                 {% if forloop.counter == 4 %}
-                    <a href="{% slugurl 'services' %}" class="group relative overflow-hidden bg-slate-900 aspect-[4/3] md:aspect-auto min-h-[350px] flex items-end p-10 lg:p-14 z-20">
+                    <a href="{% if page.promo_card_link %}{% pageurl page.promo_card_link %}{% else %}#{% endif %}" class="group relative overflow-hidden bg-slate-900 aspect-[4/3] md:aspect-auto min-h-[150px] flex items-end p-10 lg:p-14 z-20">
                         <img src="{% static 'images/vivid.jpg' %}" alt="IT Services" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-105 transition-all duration-[1500ms] ease-in-out">
                         <div class="relative z-10 flex items-center gap-4">
                             <span class="text-white font-black uppercase tracking-[0.2em] text-sm relative pb-4">
-                                {% trans "Explore Solutions" %}
+                                {{ page.promo_card_text }}
                                 <span class="absolute bottom-0 left-0 w-full h-[4px] bg-white transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] scale-x-0 group-hover:scale-x-100 origin-left"></span>
                             </span>
                             <i data-lucide="arrow-right" class="w-5 h-5 text-white transition-transform duration-500 group-hover:translate-x-2"></i>
@@ -255,9 +330,10 @@
                                 {{ block.value.description }}
                             </p>
 
-                            <a href="#" class="relative z-30 mt-6 flex items-center gap-4 group/btn pointer-events-auto">
+                            {% slugurl 'services' as services_url %}
+                            <a href="{{ services_url }}?service={{ forloop.counter }}" class="relative z-30 mt-6 flex items-center gap-4 group/btn pointer-events-auto">
                                 <span class="text-white font-black uppercase tracking-[0.2em] text-sm relative pb-4">
-                                    {% trans "Learn More" %}
+                                    {{ page.service_card_cta }}
                                     <span class="absolute bottom-0 left-0 w-full h-[4px] bg-white transition-transform duration-700 delay-700 ease-[cubic-bezier(0.65,0,0.35,1)] scale-x-0 group-hover:scale-x-100 origin-left"></span>
                                 </span>
                                 <i data-lucide="arrow-right" class="w-5 h-5 text-white transition-transform duration-500 group-hover/btn:translate-x-2"></i>
@@ -268,11 +344,11 @@
 
                 {# SLOT 2: Image Card (Row 1, Col 2) - Injected AFTER Service 1 #}
                 {% if forloop.counter == 1 %}
-                    <a href="{% slugurl 'services' %}" class="group relative overflow-hidden bg-slate-900 aspect-[4/3] md:aspect-auto min-h-[350px] flex items-end p-10 lg:p-14 z-20">
+                    <a href="{% if page.promo_card_link %}{% pageurl page.promo_card_link %}{% else %}#{% endif %}" class="group relative overflow-hidden bg-slate-900 aspect-[4/3] md:aspect-auto min-h-[150px] flex items-end p-10 lg:p-14 z-20">
                         <img src="{% static 'images/chrome-2.jpg' %}" alt="IT Methodology" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-105 transition-all duration-[1500ms] ease-in-out">
                         <div class="relative z-10 flex items-center gap-4">
                             <span class="text-white font-black uppercase tracking-[0.2em] text-sm relative pb-4">
-                                {% trans "Explore Solutions" %}
+                                {{ page.promo_card_text }}
                                 <span class="absolute bottom-0 left-0 w-full h-[4px] bg-white transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] scale-x-0 group-hover:scale-x-100 origin-left"></span>
                             </span>
                             <i data-lucide="arrow-right" class="w-5 h-5 text-white transition-transform duration-500 group-hover:translate-x-2"></i>
@@ -282,11 +358,11 @@
 
                 {# SLOT 10: Image Card (Row 5, Col 2) - Injected AFTER Service 7 #}
                 {% if forloop.counter == 7 %}
-                    <a href="{% slugurl 'services' %}" class="group relative overflow-hidden bg-slate-900 aspect-[4/3] md:aspect-auto min-h-[350px] flex items-end p-10 lg:p-14 z-20">
+                    <a href="{% if page.promo_card_link %}{% pageurl page.promo_card_link %}{% else %}#{% endif %}" class="group relative overflow-hidden bg-slate-900 aspect-[4/3] md:aspect-auto min-h-[150px] flex items-end p-10 lg:p-14 z-20">
                         <img src="{% static 'images/service-blur.jpg' %}" alt="PNG Infrastructure" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-105 transition-all duration-[1500ms] ease-in-out">
                         <div class="relative z-10 flex items-center gap-4">
                             <span class="text-white font-black uppercase tracking-[0.2em] text-sm relative pb-4">
-                                {% trans "Explore Solutions" %}
+                                {{ page.promo_card_text }}
                                 <span class="absolute bottom-0 left-0 w-full h-[4px] bg-white transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] scale-x-0 group-hover:scale-x-100 origin-left"></span>
                             </span>
                             <i data-lucide="arrow-right" class="w-5 h-5 text-white transition-transform duration-500 group-hover:translate-x-2"></i>
@@ -300,137 +376,91 @@
     </div>
 </section>
 
-<section class="relative min-h-[40vh] lg:min-h-[65vh] flex items-end justify-center bg-fixed bg-center bg-cover bg-no-repeat" style="background-image: url('{% static 'images/contact-test.jpg' %}');">
+<section class="relative min-h-[60vh] lg:min-h-[65vh] flex items-end justify-center bg-cover bg-center lg:bg-fixed bg-no-repeat" 
+         style="background-image: url('{% static 'images/contact-test.jpg' %}');">
     
-    <div class="absolute inset-0"></div>
+    <div class="absolute inset-0 bg-slate-950/20 lg:bg-slate-900/30"></div>
 
-    <div class="relative z-10 w-full max-w-7xl px-8 lg:px-12">
+    <div class="relative z-10 w-full h-[60%] lg:h-auto lg:max-w-7xl lg:px-12">
         
-        <div class="bg-slate-900/80 backdrop-blur-md p-8 lg:p-10 shadow-2xl">
+        <div class="w-full h-full flex flex-col justify-center bg-slate-900/60 backdrop-blur-md p-8 lg:p-10 lg:shadow-2xl border-t border-white/10 lg:border-none">
             
-            <h2 class="text-3xl sm:text-4xl lg:text-5xl text-white uppercase tracking-tight mb-4">
-                {% trans "Tailored Solutions for Your Enterprise" %}
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl text-white uppercase font-bold tracking-tighter mb-4">
+                {{ page.bottom_cta_title }}
             </h2>
             
             <p class="text-base lg:text-lg text-white/90 mb-8 max-w-4xl font-medium leading-relaxed">
-                {% trans "Partner with our engineering team to modernize your infrastructure. We provide precise technical scoping and local expertise to ensure your next project is built for scale and resilience." %}
+                {{ page.bottom_cta_description }}
             </p>
             
-            <a href="{% slugurl 'contact' %}" class="group inline-flex items-center gap-x-3 text-sm font-bold text-white transition-all hover:text-agile-blue active:scale-95">
-                <span class="uppercase tracking-widest">{% trans "Get a free quote" %}</span>
+            {% if page.bottom_cta_link %}
+            <a href="{% pageurl page.bottom_cta_link %}" class="group inline-flex items-center gap-x-3 text-sm font-bold text-white transition-all hover:text-agile-blue active:scale-95">
+                <span class="uppercase tracking-widest">{{ page.bottom_cta_button_text }}</span>
                 <i data-lucide="arrow-right" class="h-5 w-5 transition-transform duration-300 -rotate-45 group-hover:translate-x-1 group-hover:rotate-0"></i>
             </a>
+            {% endif %}
 
         </div>
     </div>
 </section>
 
-<section id="faqs" class="relative bg-white pt-0 lg:pt-18 border-b border-slate-200 overflow-hidden" x-data="{ active: 1 }">
+<section id="faqs" class="relative bg-white pt-18 lg:pt-18 border-b border-slate-200 overflow-hidden" x-data="{ active: 1 }">
     <div class="mx-auto max-w-7xl px-8 lg:px-12">
         
         <div class="mb-20 max-w-4xl">
             <h2 class="text-5xl tracking-tighter text-slate-900 sm:text-6xl font-black uppercase leading-[0.9]">
-                {% trans "Frequently Asked Questions" %}
+                {{ page.faq_section_title }}
             </h2>
         </div>
 
         <div class="border-t border-slate-200">
             
-            <div class="group grid grid-cols-1 lg:grid-cols-12 border-b border-slate-200">
+            {% for block in page.faqs %}
+            <div @click="active = active === {{ forloop.counter }} ? null : {{ forloop.counter }}" class="group grid grid-cols-1 lg:grid-cols-12 border-b border-slate-200 cursor-pointer">
                 
                 <div class="hidden lg:flex lg:col-span-4 border-r border-slate-200 items-center justify-center relative overflow-hidden bg-white pr-16">
-                    <span class="text-[24rem] font-black leading-none text-transparent [-webkit-text-stroke:3px_#0f172a] opacity-[0.08] transform -rotate-90 transition-all duration-500 group-hover:opacity-20">Q</span>
+                    <span class="text-[24rem] font-black leading-none text-transparent [-webkit-text-stroke:3px_#0f172a] opacity-[0.08] transform -rotate-90 transition-all duration-500 group-hover:opacity-20">
+                        {% cycle 'Q' 'A' 'F' %}
+                    </span>
                 </div>
 
                 <div class="lg:col-span-8 transition-colors duration-500 group-hover:bg-agile-blue"
-                     :class="active === 1 ? 'bg-agile-blue' : 'bg-white'">
+                     :class="active === {{ forloop.counter }} ? 'bg-agile-blue' : 'bg-white'">
                     
-                    <button @click="active = active === 1 ? null : 1" 
-                            class="w-full py-12 flex items-start justify-between text-left px-6 lg:px-12 pointer-events-auto">
+                    <div class="w-full py-12 flex items-start justify-between text-left px-6 lg:px-12 pointer-events-auto">
                         <div class="flex items-baseline gap-8">
-                            <span class="text-sm font-black text-slate-400 tabular-nums tracking-widest transition-colors duration-500 group-hover:text-white" :class="active === 1 ? 'text-white' : ''">01</span>
-                            <h3 class="text-2xl lg:text-3xl font-black text-slate-900 uppercase tracking-tighter transition-colors duration-500 group-hover:text-white max-w-md xl:max-w-xl" :class="active === 1 ? 'text-white' : ''">
-                                {% trans "How does Agile ICT support local infrastructure in PNG?" %}
+                            <span class="text-sm font-black text-slate-400 tabular-nums tracking-widest transition-colors duration-500 group-hover:text-white" :class="active === {{ forloop.counter }} ? 'text-white' : ''">
+                                {{ forloop.counter|stringformat:"02d" }}
+                            </span>
+                            <h3 class="text-2xl lg:text-3xl font-black text-slate-900 uppercase tracking-tighter transition-colors duration-500 group-hover:text-white max-w-md xl:max-w-xl" :class="active === {{ forloop.counter }} ? 'text-white' : ''">
+                                {{ block.value.question }}
                             </h3>
                         </div>
                         <div class="relative w-8 h-8 mt-2 flex items-center justify-center shrink-0 pr-4">
-                            <span class="absolute w-full h-[3px] transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]" :class="active === 1 ? 'bg-white rotate-0' : 'bg-slate-900 group-hover:bg-white rotate-90'"></span>
-                            <span class="absolute w-full h-[3px] transition-colors duration-500" :class="active === 1 ? 'bg-white' : 'bg-slate-900 group-hover:bg-white'"></span>
+                            <span class="absolute w-full h-[3px] transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]" :class="active === {{ forloop.counter }} ? 'bg-white rotate-0' : 'bg-slate-900 group-hover:bg-white rotate-90'"></span>
+                            <span class="absolute w-full h-[3px] transition-colors duration-500" :class="active === {{ forloop.counter }} ? 'bg-white' : 'bg-slate-900 group-hover:bg-white'"></span>
                         </div>
-                    </button>
+                    </div>
 
-                    <div x-show="active === 1" x-collapse x-cloak>
-                        <div class="pb-16 pl-24 lg:pl-32 pr-12 lg:pr-32">
-                            <p class="text-slate-600 text-lg lg:text-xl leading-relaxed max-w-2xl transition-colors duration-500 group-hover:text-white/90" :class="active === 1 ? 'text-white/90' : ''">
-                                {% trans "We maintain a dedicated team of engineers based in Port Moresby, ensuring that every deployment is optimized for the specific latency and environmental conditions of the PNG digital landscape." %}
-                            </p>
+                    <div class="grid transition-all duration-1000 ease-[cubic-bezier(0.65,0,0.35,1)]"
+                         :class="active === {{ forloop.counter }} ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'">
+                        <div class="overflow-hidden">
+                            <div class="pb-16 pl-24 lg:pl-32 pr-12 lg:pr-32 transition-all duration-1000 ease-[cubic-bezier(0.65,0,0.35,1)]"
+                                 :class="active === {{ forloop.counter }} ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-8'">
+                                <p class="text-slate-600 text-lg lg:text-xl leading-relaxed max-w-2xl transition-colors duration-500 group-hover:text-white/90" :class="active === {{ forloop.counter }} ? 'text-white/90' : ''">
+                                    {{ block.value.answer }}
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <div class="group grid grid-cols-1 lg:grid-cols-12 border-b border-slate-200">
-                <div class="hidden lg:flex lg:col-span-4 border-r border-slate-200 items-center justify-center relative overflow-hidden bg-white pr-16">
-                    <span class="text-[24rem] font-black leading-none text-transparent [-webkit-text-stroke:3px_#0f172a] opacity-[0.08] transform -rotate-90 transition-all duration-500 group-hover:opacity-20">A</span>
-                </div>
-
-                <div class="lg:col-span-8 transition-colors duration-500 group-hover:bg-agile-blue"
-                     :class="active === 2 ? 'bg-agile-blue' : 'bg-white'">
-                    <button @click="active = active === 2 ? null : 2" class="w-full py-12 flex items-start justify-between text-left px-6 lg:px-12 pointer-events-auto">
-                        <div class="flex items-baseline gap-8">
-                            <span class="text-sm font-black text-slate-400 tabular-nums tracking-widest transition-colors duration-500 group-hover:text-white" :class="active === 2 ? 'text-white' : ''">02</span>
-                            <h3 class="text-2xl lg:text-3xl font-black text-slate-900 uppercase tracking-tighter transition-colors duration-500 group-hover:text-white max-w-md xl:max-w-xl" :class="active === 2 ? 'text-white' : ''">
-                                {% trans "What is the typical lead time for a technical audit?" %}
-                            </h3>
-                        </div>
-                        <div class="relative w-8 h-8 mt-2 flex items-center justify-center shrink-0 pr-4">
-                            <span class="absolute w-full h-[3px] transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]" :class="active === 2 ? 'bg-white rotate-0' : 'bg-slate-900 group-hover:bg-white rotate-90'"></span>
-                            <span class="absolute w-full h-[3px] transition-colors duration-500" :class="active === 2 ? 'bg-white' : 'bg-slate-900 group-hover:bg-white'"></span>
-                        </div>
-                    </button>
-                    <div x-show="active === 2" x-collapse x-cloak>
-                        <div class="pb-16 pl-24 lg:pl-32 pr-12 lg:pr-32">
-                            <p class="text-slate-600 text-lg lg:text-xl leading-relaxed max-w-2xl transition-colors duration-500 group-hover:text-white/90" :class="active === 2 ? 'text-white/90' : ''">
-                                {% trans "A standard technical audit typically takes 5 to 10 business days. This includes discovery, gap analysis, and delivery of a full architectural roadmap." %}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="group grid grid-cols-1 lg:grid-cols-12 border-b border-slate-200">
-                <div class="hidden lg:flex lg:col-span-4 border-r border-slate-200 items-center justify-center relative overflow-hidden bg-white pr-16">
-                    <span class="text-[24rem] font-black leading-none text-transparent [-webkit-text-stroke:3px_#0f172a] opacity-[0.08] transform -rotate-90 transition-all duration-500 group-hover:opacity-20">F</span>
-                </div>
-
-                <div class="lg:col-span-8 transition-colors duration-500 group-hover:bg-agile-blue"
-                     :class="active === 3 ? 'bg-agile-blue' : 'bg-white'">
-                    <button @click="active = active === 3 ? null : 3" class="w-full py-12 flex items-start justify-between text-left px-6 lg:px-12 pointer-events-auto">
-                        <div class="flex items-baseline gap-8">
-                            <span class="text-sm font-black text-slate-400 tabular-nums tracking-widest transition-colors duration-500 group-hover:text-white" :class="active === 3 ? 'text-white' : ''">03</span>
-                            <h3 class="text-2xl lg:text-3xl font-black text-slate-900 uppercase tracking-tighter transition-colors duration-500 group-hover:text-white max-w-md xl:max-w-xl" :class="active === 3 ? 'text-white' : ''">
-                                {% trans "How do you ensure data sovereignty for PNG clients?" %}
-                            </h3>
-                        </div>
-                        <div class="relative w-8 h-8 mt-2 flex items-center justify-center shrink-0 pr-4">
-                            <span class="absolute w-full h-[3px] transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]" :class="active === 3 ? 'bg-white rotate-0' : 'bg-slate-900 group-hover:bg-white rotate-90'"></span>
-                            <span class="absolute w-full h-[3px] transition-colors duration-500" :class="active === 3 ? 'bg-white' : 'bg-slate-900 group-hover:bg-white'"></span>
-                        </div>
-                    </button>
-                    <div x-show="active === 3" x-collapse x-cloak>
-                        <div class="pb-16 pl-24 lg:pl-32 pr-12 lg:pr-32">
-                            <p class="text-slate-600 text-lg lg:text-xl leading-relaxed max-w-2xl transition-colors duration-500 group-hover:text-white/90" :class="active === 3 ? 'text-white/90' : ''">
-                                {% trans "We architect hybrid-cloud solutions that prioritize local hosting where required, ensuring sensitive enterprise data remains within regional borders." %}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {% endfor %}
 
             <div class="pt-16 pb-12 flex justify-start lg:justify-end pr-6 lg:pr-12">
-                <a href="#" class="group inline-flex items-center gap-x-6 text-slate-900 transition-all">
+                <a href="{% if page.faq_cta_link %}{% pageurl page.faq_cta_link %}{% else %}#{% endif %}" class="group inline-flex items-center gap-x-6 text-slate-900 transition-all">
                     <span class="relative uppercase tracking-[0.2em] font-black text-sm pb-4">
-                        {% trans "Explore All FAQ's" %}
+                        {{ page.faq_cta_text }}
                         <span class="absolute bottom-0 left-0 w-full h-[4px] bg-agile-blue transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] scale-x-0 group-hover:scale-x-100 origin-left"></span>
                     </span>
                     <i data-lucide="arrow-right" class="h-6 w-6 transition-all duration-500 -rotate-45 group-hover:rotate-0 group-hover:translate-x-2 group-hover:text-agile-blue"></i>
@@ -441,75 +471,52 @@
     </div>
 </section>
 
-<section id="testimonials" class="bg-white pt-32 pb-24 lg:pb-32 border-b border-slate-200 -mt-8 lg:-mt-12" 
-         x-data="{ 
+{% if page.testimonials %}
+<section id="testimonials" 
+         class="relative pt-32 pb-32 lg:pb-32"
+         x-data="{
             active: 0, 
-            direction: 'next',
-            slides: [
-                {
-                    text: 'Agile ICT delivered our infrastructure upgrade ahead of schedule. Their local expertise in Port Moresby was crucial.',
-                    name: 'James Morebi',
-                    company: 'PNG National Finance',
-                    image: '{% static 'images/vivid.jpg' %}'
-                },
-                {
-                    text: 'Zero downtime during our cloud migration. The security protocols implemented gave our board absolute confidence.',
-                    name: 'Sarah Kepa',
-                    company: 'Vivid ICT',
-                    image: '{% static 'images/chrome.jpg' %}'
-                },
-                {
-                    text: 'Architecting for PNG requires deep local understanding. Agile ICT is the only partner we trust for our core network.',
-                    name: 'Darren Young',
-                    company: 'Pacific Logistics',
-                    image: '{% static 'images/infrastructure.jpg' %}'
-                }
-            ],
+            total: {{ page.testimonials|length }},
             next() {
-                this.direction = 'next';
-                this.active = (this.active + 1) % this.slides.length;
+                this.active = (this.active + 1) % this.total;
             },
             prev() {
-                this.direction = 'prev';
-                this.active = (this.active - 1 + this.slides.length) % this.slides.length;
+                this.active = (this.active - 1 + this.total) % this.total;
             }
          }">
     
-    <div class="mx-auto max-w-7xl px-8 lg:px-12">
-        
-        <div class="mb-16 max-w-4xl">
-            <h2 class="text-5xl tracking-tighter text-slate-900 sm:text-6xl font-black uppercase leading-[0.9]">
-                {% trans "From our clients" %}
-            </h2>
-        </div>
+    <div class="absolute top-0 left-0 w-full h-[60%] bg-cover bg-center"
+         style="background-image: url('{% static 'images/test-bg.jpg' %}');">
+         <div class="absolute inset-0 bg-white/10 backdrop-blur-sm z-0"></div>
+    </div>
+    
+    <div class="relative z-10 mx-auto max-w-7xl px-8 lg:px-12">
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 shadow-2xl overflow-hidden min-h-[480px] border border-slate-100">
+        <div class="grid grid-cols-1 lg:grid-cols-12 overflow-hidden min-h-[480px]">
             
             <div class="lg:col-span-5 relative bg-slate-900 overflow-hidden flex flex-col justify-between p-10 lg:p-12">
                 
-                <div class="absolute inset-0 z-0">
-                    <template x-for="(slide, index) in slides" :key="'img-'+index">
-                        <div x-show="active === index"
-                             x-transition:enter="transition transform duration-500 ease-in-out"
-                             :x-transition:enter-start="direction === 'next' ? 'translate-x-full opacity-0' : '-translate-x-full opacity-0'"
-                             x-transition:enter-end="translate-x-0 opacity-100"
-                             x-transition:leave="transition transform duration-500 ease-in-out absolute inset-0"
-                             x-transition:leave-start="translate-x-0 opacity-100"
-                             :x-transition:leave-end="direction === 'next' ? '-translate-x-full opacity-0' : 'translate-x-full opacity-0'"
-                             class="h-full w-full">
-                            <img :src="slide.image" class="h-full w-full object-cover grayscale opacity-40">
-                        </div>
-                    </template>
+                <div class="absolute inset-0 z-0 overflow-hidden">
+                    <div class="flex h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)]"
+                         :style="`transform: translateX(-${active * 100}%)`">
+                        
+                        {% for block in page.testimonials %}
+                            <div class="h-full w-full shrink-0">
+                                {% image block.value.image original class="h-full w-full object-cover grayscale opacity-40" %}
+                            </div>
+                        {% endfor %}
+                        
+                    </div>
                 </div>
 
                 <div class="relative z-10">
-                    <h2 class="text-xs font-black uppercase tracking-[0.4em] text-agile-blue mb-4">{% trans "Enterprise" %}</h2>
+                    <h2 class="text-xs font-black uppercase tracking-[0.4em] text-agile-green mb-4">{{ page.testimonial_subheading }}</h2>
                     <h3 class="text-5xl font-black uppercase tracking-tighter text-white leading-[0.85]">
-                        {% trans "Success" %}<br/>{% trans "Stories" %}
+                        {{ page.testimonial_heading_line_1 }}<br/>{{ page.testimonial_heading_line_2 }}
                     </h3>
                 </div>
 
-                <div class="relative z-10">
+                <div class="relative z-10 mt-12">
                     <div class="inline-flex items-center bg-white rounded-full p-1 gap-2 shadow-xl">
                         <button @click="prev()" 
                                 class="flex items-center justify-center w-14 h-14 rounded-full hover:bg-slate-100 transition-colors duration-300">
@@ -517,10 +524,10 @@
                         </button>
 
                         <div class="flex items-center gap-3 px-2">
-                            <template x-for="(s, i) in slides" :key="'dot-'+i">
-                                <button @click="direction = (i > active) ? 'next' : 'prev'; active = i" 
+                            <template x-for="i in total" :key="i">
+                                <button @click="active = i - 1" 
                                         class="h-1.5 rounded-full transition-all duration-500"
-                                        :class="active === i ? 'w-8 bg-agile-blue' : 'w-1.5 bg-slate-200'"></button>
+                                        :class="active === i - 1 ? 'w-8 bg-agile-blue' : 'w-1.5 bg-slate-200'"></button>
                             </template>
                         </div>
 
@@ -536,140 +543,162 @@
                 
                 <span class="absolute top-8 right-12 text-[12rem] font-black text-white/5 leading-none select-none pointer-events-none">"</span>
 
-                <div class="relative w-full min-h-[220px] flex items-center">
-                    <template x-for="(slide, index) in slides" :key="'text-'+index">
-                        <div x-show="active === index"
-                             x-transition:enter="transition transform duration-500 ease-in-out"
-                             :x-transition:enter-start="direction === 'next' ? 'translate-x-full opacity-0' : '-translate-x-full opacity-0'"
-                             x-transition:enter-end="translate-x-0 opacity-100"
-                             x-transition:leave="transition transform duration-500 ease-in-out absolute inset-0"
-                             x-transition:leave-start="translate-x-0 opacity-100"
-                             :x-transition:leave-end="direction === 'next' ? '-translate-x-full opacity-0' : 'translate-x-full opacity-0'"
-                             class="space-y-8 w-full">
-                            
-                            <p class="text-2xl lg:text-3xl font-medium text-white leading-tight">
-                                <span x-text="'&quot;' + slide.text + '&quot;'"></span>
-                            </p>
-                            
-                            <div class="flex items-center gap-4">
-                                <div class="h-[1px] w-12 bg-white/30"></div>
-                                <p class="text-xs font-black uppercase tracking-[0.2em] text-white">
-                                    <span x-text="slide.name"></span> — <span class="text-white/50" x-text="slide.company"></span>
+                <div class="relative w-full overflow-hidden">
+                    <div class="flex w-full transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)]"
+                         :style="`transform: translateX(-${active * 100}%)`">
+                        
+                        {% for block in page.testimonials %}
+                            <div class="w-full shrink-0 flex flex-col justify-center space-y-8 pr-8">
+                                <p class="text-2xl lg:text-3xl font-medium text-white leading-tight">
+                                    "{{ block.value.quote }}"
                                 </p>
+                                <div class="flex items-center gap-4">
+                                    <div class="h-[1px] w-12 bg-white/30"></div>
+                                    <p class="text-xs font-black uppercase tracking-[0.2em] text-white">
+                                        {{ block.value.author_name }} 
+                                        {% if block.value.author_company %}
+                                            — <span class="text-white/50">{{ block.value.author_company }}</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
                             </div>
-                        </div>
-                    </template>
-                </div>
-            </div>
+                        {% endfor %}
 
-        </div>
-    </div>
-</section>
-
-<div class="h-28 lg:h-40 bg-white"></div>
-
-<section class="bg-white py-24 sm:py-32">
-    <div class="mx-auto max-w-7xl px-8 lg:px-12">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-8">
-            
-            <div class="lg:col-span-5">
-                <h2 class="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl uppercase mb-6">
-                    {{ page.value_title }}
-                </h2>
-                <p class="text-lg text-slate-500 leading-relaxed mb-8">
-                    {{ page.value_subtitle }}
-                </p>
-                <a href="#contact" class="inline-flex items-center text-agile-blue font-bold uppercase tracking-widest text-sm hover:text-agile-blue-dark transition-colors">
-                    {% trans "Speak with an expert" %}
-                    <i data-lucide="arrow-right" class="w-4 h-4 ml-2"></i>
-                </a>
-            </div>
-
-            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-12">
-                {% for block in page.value_pillars %}
-                    <div>
-                        <div class="mb-4 flex h-12 w-12 items-center justify-center bg-slate-100 text-slate-900 rounded-sm">
-                            <i data-lucide="{{ block.value.icon }}" class="w-6 h-6"></i>
-                        </div>
-                        <h3 class="text-lg font-bold text-slate-900 mb-2 uppercase tracking-wide">{{ block.value.title }}</h3>
-                        <p class="text-slate-600 leading-relaxed">{{ block.value.description }}</p>
                     </div>
-                {% endfor %}
+                </div>
             </div>
 
         </div>
     </div>
 </section>
+{% endif %}
 
-<section class="bg-slate-50 py-24 sm:py-32 border-t border-slate-200">
+
+<section id="insights" class="bg-white pb-24 lg:pb-32 border-b border-slate-200">
     <div class="mx-auto max-w-7xl px-8 lg:px-12">
-        
-        <div class="flex items-center justify-between mb-12">
-            <h2 class="text-3xl font-black tracking-tight text-slate-900 uppercase">
-                {{ page.insights_title }}
+
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-16 gap-8">
+            <div class="max-w-3xl">
+                <h2 class="text-xs font-black uppercase tracking-[0.4em] text-agile-green mb-4">
+                    {{ page.insights_subheading }}
+                </h2>
+                <h3 class="text-5xl tracking-tighter text-slate-900 sm:text-6xl font-black uppercase leading-[0.9]">
+                    {{ page.insights_heading }}
+                </h3>
+            </div>
+            
+            <a href="{% if page.insights_cta_link %}{% pageurl page.insights_cta_link %}{% else %}#{% endif %}" class="group inline-flex items-center gap-x-6 text-slate-900 w-fit shrink-0">
+                <span class="relative uppercase tracking-[0.2em] font-black text-sm pb-2">
+                    {{ page.insights_cta_text }}
+                    <span class="absolute bottom-0 left-0 w-full h-[3px] bg-agile-blue transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] scale-x-0 group-hover:scale-x-100 origin-left"></span>
+                </span>
+                <i data-lucide="arrow-right" class="w-5 h-5 transition-transform duration-500 group-hover:translate-x-2"></i>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 border-t border-l border-slate-200">
+
+            {% for block in page.insights %}
+            <a href="{% if block.value.link %}{% pageurl block.value.link %}{% else %}#{% endif %}" class="group relative block p-10 lg:p-14 border-r border-b border-slate-200 bg-white hover:bg-slate-900 transition-colors duration-500">
+                <div class="flex justify-between items-start mb-16">
+                    <span class="text-sm font-black text-slate-400 tabular-nums tracking-widest group-hover:text-slate-500 transition-colors duration-500">
+                        {{ forloop.counter|stringformat:"02d" }}
+                    </span>
+                    <i data-lucide="arrow-up-right" class="w-6 h-6 text-slate-300 group-hover:text-white transition-all duration-500 group-hover:translate-x-1 group-hover:-translate-y-1"></i>
+                </div>
+                <h4 class="text-2xl lg:text-3xl font-black text-slate-900 uppercase tracking-tighter mb-6 leading-tight group-hover:text-white transition-colors duration-500">
+                    {{ block.value.title }}
+                </h4>
+                <p class="text-slate-500 text-lg leading-relaxed group-hover:text-slate-400 transition-colors duration-500">
+                    {{ block.value.description }}
+                </p>
+            </a>
+            {% endfor %}
+
+        </div>
+    </div>
+</section>
+
+<section id="careers" class="bg-slate-900 w-full overflow-hidden border-b border-slate-800">
+    <div class="mx-auto max-w-7xl px-8 lg:px-12 flex flex-col lg:flex-row items-center">
+
+        <div class="w-full lg:w-1/2">
+            {% if page.careers_image %}
+                {% image page.careers_image original class="w-full h-auto object-contain" alt=page.careers_heading %}
+            {% else %}
+                <img src="{% static 'images/racer.png' %}" 
+                     alt="Drive your career" 
+                     class="w-full h-auto object-contain">
+            {% endif %}
+        </div>
+
+        <div class="w-full lg:w-1/2 flex flex-col justify-center py-8 lg:py-12 lg:pl-20">
+            
+            <h2 class="text-4xl tracking-tighter text-white sm:text-5xl font-black uppercase leading-[0.9] mb-8 max-w-lg">
+                {{ page.careers_heading }}
             </h2>
-            <a href="{% slugurl 'insights' %}" class="hidden sm:inline-flex items-center text-sm font-bold text-slate-500 uppercase tracking-widest hover:text-agile-blue transition-colors">
-                {{ page.insights_cta_text }}
-                <i data-lucide="arrow-right" class="w-4 h-4 ml-2"></i>
+
+            <a href="{% if page.careers_cta_link %}{% pageurl page.careers_cta_link %}{% else %}#{% endif %}" class="group inline-flex items-center gap-x-6 w-fit">
+                <span class="relative text-white font-black uppercase tracking-[0.2em] text-sm pb-4">
+                    {{ page.careers_cta_text }}
+                    <span class="absolute bottom-0 left-0 w-full h-[4px] bg-agile-blue transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] scale-x-0 group-hover:scale-x-100 origin-left"></span>
+                </span>
+                <i data-lucide="arrow-right" class="w-6 h-6 text-white transition-all duration-500 group-hover:translate-x-2"></i>
             </a>
+
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <article class="group cursor-pointer">
-                <div class="aspect-w-16 aspect-h-9 w-full overflow-hidden bg-slate-200 mb-6 rounded-sm">
-                    <div class="w-full h-full bg-slate-200 group-hover:scale-105 transition-transform duration-500"></div>
-                </div>
-                <time class="text-xs font-bold text-agile-blue uppercase tracking-widest mb-3 block">Mar 27, 2026</time>
-                <h3 class="text-xl font-bold text-slate-900 group-hover:text-agile-blue transition-colors line-clamp-2">
-                    Placeholder: How Cloud Migration Reduces Costs
-                </h3>
-            </article>
+    </div>
+</section>
 
-            <article class="group cursor-pointer">
-                <div class="aspect-w-16 aspect-h-9 w-full overflow-hidden bg-slate-200 mb-6 rounded-sm">
-                    <div class="w-full h-full bg-slate-200 group-hover:scale-105 transition-transform duration-500"></div>
+<section id="cta" class="bg-white py-24 lg:py-32"> 
+    <div class="mx-auto max-w-7xl px-8 lg:px-12">
+        <div class="bg-gray-200 shadow-xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12 border border-slate-200">
+                
+                <div class="lg:col-span-7 xl:col-span-8 bg-slate-900 p-12 lg:p-20 flex flex-col justify-between min-h-[400px] lg:min-h-[500px]">
+                    <p class="text-agile-green font-black tracking-[0.4em] uppercase text-xs mb-12">
+                        {{ page.final_cta_subheading }}
+                    </p>
+                    
+                    <div>
+                        <img src="{% static 'images/logo-tran-2.png' %}" alt="Agile ICT" class="h-16 lg:h-32 w-auto mb-10 brightness-0 invert">
+                        
+                        <h2 class="text-4xl lg:text-7xl font-black text-white uppercase tracking-tighter leading-[0.9] max-w-2xl">
+                            {{ page.final_cta_heading }}
+                        </h2>
+                    </div>
                 </div>
-                <time class="text-xs font-bold text-agile-blue uppercase tracking-widest mb-3 block">Mar 15, 2026</time>
-                <h3 class="text-xl font-bold text-slate-900 group-hover:text-agile-blue transition-colors line-clamp-2">
-                    Placeholder: Cybersecurity Trends in Papua New Guinea
-                </h3>
-            </article>
 
-            <article class="group cursor-pointer">
-                <div class="aspect-w-16 aspect-h-9 w-full overflow-hidden bg-slate-200 mb-6 rounded-sm">
-                    <div class="w-full h-full bg-slate-200 group-hover:scale-105 transition-transform duration-500"></div>
-                </div>
-                <time class="text-xs font-bold text-agile-blue uppercase tracking-widest mb-3 block">Feb 02, 2026</time>
-                <h3 class="text-xl font-bold text-slate-900 group-hover:text-agile-blue transition-colors line-clamp-2">
-                    Placeholder: Upgrading Enterprise Network Infrastructure
-                </h3>
-            </article>
-        </div>
+                <a href="{% if page.final_cta_link %}{% pageurl page.final_cta_link %}{% else %}#{% endif %}" class="lg:col-span-5 xl:col-span-4 group relative bg-white hover:bg-agile-blue p-12 lg:p-20 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-slate-200 transition-colors duration-500 overflow-hidden cursor-pointer">
+                    
+                    <div class="flex justify-end">
+                        <i data-lucide="arrow-up-right" class="w-16 h-16 text-slate-900 group-hover:text-white transition-all duration-500 transform group-hover:translate-x-2 group-hover:-translate-y-2"></i>
+                    </div>
 
-        <div class="mt-10 sm:hidden">
-            <a href="{% slugurl 'insights' %}" class="inline-flex items-center text-sm font-bold text-slate-500 uppercase tracking-widest hover:text-agile-blue transition-colors">
-                {{ page.insights_cta_text }}
-                <i data-lucide="arrow-right" class="w-4 h-4 ml-2"></i>
-            </a>
+                    <div class="mt-20">
+                        <h3 class="text-4xl lg:text-5xl font-black text-slate-900 group-hover:text-white uppercase tracking-tighter leading-[0.9] transition-colors duration-500">
+                            {{ page.final_cta_box_heading }}
+                        </h3>
+                        
+                        <div class="mt-8 flex items-center gap-4 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 delay-100">
+                            <div class="h-[2px] w-8 bg-white"></div>
+                            <span class="text-white font-black uppercase tracking-[0.2em] text-xs">
+                                {{ page.final_cta_box_hover_text }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                </a>
+
+            </div>
         </div>
     </div>
 </section>
 
-<section class="bg-agile-blue py-24">
-    <div class="mx-auto max-w-4xl px-8 text-center">
-        <h2 class="text-4xl sm:text-5xl font-black text-white mb-6 tracking-tight uppercase">
-            {{ page.bottom_cta_title }}
-        </h2>
-        <p class="text-xl text-white/80 mb-10 font-medium">
-            {{ page.bottom_cta_subtitle }}
-        </p>
-        <a href="#contact" class="inline-flex items-center justify-center px-10 py-5 text-sm uppercase tracking-widest font-bold text-agile-blue bg-white rounded-sm hover:bg-slate-100 transition-colors">
-            {{ page.bottom_cta_button_text }}
-            <i data-lucide="arrow-right" class="w-4 h-4 ml-2"></i>
-        </a>
-    </div>
-</section>
+
 <script>
+// 1. Data Prep
     const slides = [
         {% for block in page.hero_slides %}
             {% image block.value.image original as img %}
@@ -683,25 +712,24 @@
     ];
 
     let currentSlide = 0;
-    let slideTimer; // Variable to store our interval
-    const SLIDE_DURATION = 10000; // 10 seconds in milliseconds
+    let slideTimer;
+    const SLIDE_DURATION = 10000;
 
-    const textContainer = document.getElementById('hero-text-content');
+    // 2. Global Selectors
     const titleEl = document.getElementById('hero-title');
     const subtitleEl = document.getElementById('hero-subtitle');
     const ctaTextEl = document.getElementById('hero-cta-text');
-    const imageEl = document.getElementById('hero-image');
+    const desktopImg = document.getElementById('hero-image');
+    const mobileImg = document.getElementById('hero-mobile-image');
+    const textContainer = document.getElementById('hero-text-content');
     const tabs = document.querySelectorAll('.hero-tab');
-    const underlines = document.querySelectorAll('.tab-underline');
 
-    // Automatically calculate the next slide and trigger the change
     function nextSlide() {
-        if (slides.length <= 1) return; // Don't animate if there's only 1 slide
+        if (slides.length <= 1) return;
         let nextIndex = (currentSlide + 1) % slides.length;
-        changeSlide(nextIndex, false); // Pass 'false' so it knows it was an auto-change
+        changeSlide(nextIndex);
     }
 
-    // Clears the existing timer and starts a fresh 10-second countdown
     function resetTimer() {
         clearInterval(slideTimer);
         if (slides.length > 1) {
@@ -709,60 +737,98 @@
         }
     }
 
-    // Updated changeSlide to accept a boolean determining if a user clicked it
-    function changeSlide(index, isManualClick = true) {
+    function changeSlide(index) {
         if (index === currentSlide) return;
-
-        // If the user manually clicked a tab, restart the 10-second clock
-        if (isManualClick) {
-            resetTimer();
-        }
-
-        // Start out-transition
-        textContainer.classList.remove('opacity-100', 'translate-y-0');
-        textContainer.classList.add('opacity-0', 'translate-y-8');
         
-        imageEl.classList.add('opacity-0', 'blur-xl', 'scale-95');
+        const isMobile = window.innerWidth < 1024;
 
-        // Update Tab UI
+        // --- Phase 1: Tab Highlighting (Instant) ---
         tabs.forEach((tab, i) => {
-            if (i === index) {
-                tab.classList.replace('text-slate-500', 'text-white');
-                underlines[i].classList.replace('opacity-0', 'opacity-100');
-            } else {
-                tab.classList.replace('text-white', 'text-slate-500');
-                underlines[i].classList.replace('opacity-100', 'opacity-0');
+            const isCurrent = i === index;
+            const text = tab.querySelector('span');
+            const underline = tab.querySelector('.tab-underline');
+            const mobileRect = tab.querySelector('.hero-indicator-mobile');
+
+            if (text) {
+                text.classList.toggle('text-white', isCurrent);
+                text.classList.toggle('text-slate-500', !isCurrent);
+            }
+            if (underline) {
+                underline.classList.toggle('opacity-100', isCurrent);
+                underline.classList.toggle('opacity-0', !isCurrent);
+            }
+            if (mobileRect) {
+                if (isCurrent) {
+                    mobileRect.classList.add('w-12', 'bg-white');
+                    mobileRect.classList.remove('w-8', 'bg-white/20');
+                } else {
+                    mobileRect.classList.remove('w-12', 'bg-white');
+                    mobileRect.classList.add('w-8', 'bg-white/20');
+                }
             }
         });
 
+        // --- Phase 2: Out-Transition ---
+        // Text always fades and moves
+        textContainer.classList.replace('opacity-100', 'opacity-0');
+        if (!isMobile) textContainer.classList.replace('translate-y-0', 'translate-y-8');
+
+        // Desktop Image: Blur and Scale only (No opacity-0)
+        if (desktopImg) {
+            desktopImg.classList.replace('blur-0', 'blur-xl');
+            if (!isMobile) desktopImg.classList.add('scale-95');
+        }
+
+        // Mobile Background: Keeps fade + blur for ambient effect
+        if (mobileImg) {
+            mobileImg.classList.replace('opacity-100', 'opacity-0');
+            mobileImg.classList.replace('blur-0', 'blur-xl');
+        }
+
         setTimeout(() => {
-            // Change content while hidden/blurred
+            // --- Phase 3: Content Swap ---
             titleEl.textContent = slides[index].title;
             subtitleEl.textContent = slides[index].subtitle;
             ctaTextEl.textContent = slides[index].cta;
-            imageEl.src = slides[index].image;
+            
+            if (desktopImg) desktopImg.src = slides[index].image;
+            if (mobileImg) mobileImg.src = slides[index].image;
 
-            // Prep text for sliding in from opposite direction
-            textContainer.classList.remove('translate-y-8');
-            textContainer.classList.add('-translate-y-8');
+            if (!isMobile) {
+                textContainer.classList.remove('translate-y-8');
+                textContainer.classList.add('-translate-y-8');
+            }
 
             setTimeout(() => {
-                // In-transition
-                textContainer.classList.remove('opacity-0', '-translate-y-8');
-                textContainer.classList.add('opacity-100', 'translate-y-0');
+                // --- Phase 4: In-Transition ---
+                textContainer.classList.replace('opacity-0', 'opacity-100');
                 
-                // Remove blur and restore opacity/scale
-                imageEl.classList.remove('opacity-0', 'blur-xl', 'scale-95');
-                imageEl.classList.add('opacity-100', 'blur-0');
+                if (!isMobile) {
+                    textContainer.classList.remove('-translate-y-8');
+                    textContainer.classList.add('translate-y-0');
+                }
+                
+                // Restore Desktop Image (Blur and Scale only)
+                if (desktopImg) {
+                    desktopImg.classList.replace('blur-xl', 'blur-0');
+                    if (!isMobile) desktopImg.classList.remove('scale-95');
+                }
+
+                // Restore Mobile Background
+                if (mobileImg) {
+                    mobileImg.classList.replace('opacity-0', 'opacity-100');
+                    mobileImg.classList.replace('blur-xl', 'blur-0');
+                }
             }, 50);
 
             currentSlide = index;
-        }, 500); // Matches the duration-500 transition
+            resetTimer();
+        }, 500);
     }
 
-    // Start the timer as soon as the page loads
     document.addEventListener('DOMContentLoaded', () => {
         resetTimer();
+        lucide.createIcons();
     });
 </script>
 <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
